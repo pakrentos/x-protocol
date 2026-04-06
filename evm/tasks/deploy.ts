@@ -34,8 +34,9 @@ task('usdc-usdt:deploy', 'Deploys test USDC / USDT').setAction(
   },
 );
 
-task('pool:deploy', 'Deploys the HashflowPool implementation').setAction(
-  async (taskArgs, hre) => {
+task('pool:deploy', 'Deploys the HashflowPool implementation')
+  .addParam('hashflowRouter', 'Address of the Hashflow Router')
+  .setAction(async (taskArgs, hre) => {
     const networkConfig = getNetworkConfigFromHardhatRuntimeEnvironment(hre);
 
     if (networkConfig.zksync) {
@@ -48,14 +49,15 @@ task('pool:deploy', 'Deploys the HashflowPool implementation').setAction(
       throw new Error(`Missing WETH address for network ${networkConfig.name}`);
     }
 
+    const hashflowRouter = taskArgs.hashflowRouter as string;
+
     const contractFactory = await hre.ethers.getContractFactory('HashflowPool');
 
-    const contract = await contractFactory.deploy(weth);
+    const contract = await contractFactory.deploy(weth, hashflowRouter);
     await contract.waitForDeployment();
 
     registerDeployedContract(contract, 'IHashflowPool', networkConfig.name);
-  },
-);
+  });
 
 task('factory:deploy', 'Deploys the HashflowFactory').setAction(
   async (taskArgs, hre) => {

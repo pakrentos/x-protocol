@@ -42,13 +42,19 @@ contract HashflowPool is IHashflowPool, Initializable, Context {
     mapping(bytes32 => bool) internal _filledXChainTxids;
 
     address public immutable _WETH;
+    address public immutable hashflowRouter;
 
-    constructor(address weth) {
+    constructor(address weth, address _hashflowRouter) {
         require(
             weth != address(0),
             'HashflowPool::constructor WETH cannot be 0 address.'
         );
+        require(
+            _hashflowRouter != address(0),
+            'HashflowPool::constructor HashflowRouter cannot be 0 address.'
+        );
         _WETH = weth;
+        hashflowRouter = _hashflowRouter;
     }
 
     /// @dev Fallback function to receive native token.
@@ -108,6 +114,14 @@ contract HashflowPool is IHashflowPool, Initializable, Context {
         _;
     }
 
+    modifier authorizedSigner() {
+        require(
+            _msgSender() == signerConfiguration.signer,
+            'HashflowPool::authorizedSigner Sender must be Signer.'
+        );
+        _;
+    }
+
     /// @inheritdoc IHashflowPool
     function tradeRFQT(RFQTQuote memory quote)
         external
@@ -160,6 +174,15 @@ contract HashflowPool is IHashflowPool, Initializable, Context {
                 quoteTokenAmount
             );
         }
+    }
+
+    /// @inheritdoc IHashflowPool
+    function signerTradeRFQT(RFQTQuote memory quote)
+        external
+        override
+        authorizedSigner
+    {
+        IHashflowRouter(hashflowRouter).tradeRFQT(quote);
     }
 
     /// @inheritdoc IHashflowPool
