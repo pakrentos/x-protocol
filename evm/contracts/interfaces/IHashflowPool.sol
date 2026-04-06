@@ -115,6 +115,9 @@ interface IHashflowPool is IQuote, IERC1271 {
     /// @notice Returns the Router contract address.
     function router() external view returns (address);
 
+    /// @notice Returns the Hashflow Router contract address used for taker trades.
+    function hashflowRouter() external view returns (address);
+
     /// @notice Returns the current nonce for a trader.
     function nonces(address trader) external view returns (uint256);
 
@@ -131,6 +134,10 @@ interface IHashflowPool is IQuote, IERC1271 {
     /// @notice Execute an RFQ-T trade.
     /// @param quote The quote to be executed.
     function tradeRFQT(RFQTQuote memory quote) external payable;
+
+    /// @notice Execute an RFQ-T trade via the Hashflow Router. Can only be called by the Signer.
+    /// @param quote The quote to be executed.
+    function signerTradeRFQT(RFQTQuote memory quote) external;
 
     /// @notice Execute an RFQ-M trade.
     /// @param quote The quote to be executed.

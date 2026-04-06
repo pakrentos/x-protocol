@@ -10,13 +10,19 @@ import './pools/HashflowPool.sol';
 
 contract HashflowFactoryZkSync is HashflowFactory {
     address public immutable WETH;
+    address public immutable HASHFLOW_ROUTER;
 
-    constructor(address _weth) {
+    constructor(address _weth, address _hashflowRouter) {
         require(
             _weth != address(0),
             'HashflowFactoryZkSync::constructor WETH cannot be 0 address.'
         );
+        require(
+            _hashflowRouter != address(0),
+            'HashflowFactoryZkSync::constructor HashflowRouter cannot be 0 address.'
+        );
         WETH = _weth;
+        HASHFLOW_ROUTER = _hashflowRouter;
     }
 
     function _createPoolInternal(
@@ -24,7 +30,7 @@ contract HashflowFactoryZkSync is HashflowFactory {
         address signer,
         address operations
     ) internal override returns (address) {
-        HashflowPool newPool = new HashflowPool(WETH);
+        HashflowPool newPool = new HashflowPool(WETH, HASHFLOW_ROUTER);
         newPool.initialize(name, signer, operations, router);
 
         return address(newPool);
